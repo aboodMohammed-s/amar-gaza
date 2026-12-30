@@ -15,21 +15,21 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $data = $request->validate([
-            'name'         => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:100'],
             'account_type' => ['required', Rule::in(['family', 'artisan', 'workshop'])],
-            'area'         => ['required', 'string', 'max:100'],
-            'craft'        => ['nullable', 'string', 'max:100'],
-            'email'        => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password'     => ['required', 'string', 'min:8', 'confirmed'],
+            'area' => ['required', 'string', 'max:100'],
+            'craft' => ['nullable', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
         $user = User::create([
-            'name'         => $data['name'],
-            'email'        => $data['email'],
-            'password'     => $data['password'],
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
             'account_type' => $data['account_type'],
-            'area'         => $data['area'],
-            'craft'        => in_array($data['account_type'], ['artisan', 'workshop']) ? ($data['craft'] ?? '') : '',
+            'area' => $data['area'],
+            'craft' => in_array($data['account_type'], ['artisan', 'workshop']) ? ($data['craft'] ?? '') : '',
         ]);
 
         Auth::login($user);
@@ -41,12 +41,13 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email'    => ['required', 'email'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+
             return redirect()->intended(route('dashboard'));
         }
 
@@ -76,8 +77,8 @@ class AuthController extends Controller
     public function resetPassword(Request $request)
     {
         $request->validate([
-            'token'    => ['required'],
-            'email'    => ['required', 'email'],
+            'token' => ['required'],
+            'email' => ['required', 'email'],
             'password' => ['required', 'min:8', 'confirmed'],
         ]);
 

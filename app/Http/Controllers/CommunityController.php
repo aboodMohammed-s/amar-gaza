@@ -16,13 +16,14 @@ class CommunityController extends Controller
     public function home()
     {
         $latestListings = Listing::published()->latest()->take(3)->get();
+
         return view('home', compact('latestListings'));
     }
 
     public function artisanIndex(Request $request)
     {
         $artisans = User::whereIn('account_type', ['artisan', 'workshop'])
-            ->when($request->filled('q'), fn ($q) => $q->where('name', 'like', '%' . $request->q . '%'))
+            ->when($request->filled('q'), fn ($q) => $q->where('name', 'like', '%'.$request->q.'%'))
             ->when($request->filled('craft'), fn ($q) => $q->where('craft', $request->craft))
             ->when($request->filled('area'), fn ($q) => $q->where('area', $request->area))
             ->latest()
@@ -35,6 +36,7 @@ class CommunityController extends Controller
     public function artisanShow(int $id)
     {
         $artisan = User::whereIn('account_type', ['artisan', 'workshop'])->findOrFail($id);
+
         return view('artisans.show', compact('artisan'));
     }
 
@@ -46,33 +48,33 @@ class CommunityController extends Controller
     public function requestStore(Request $request)
     {
         $data = $request->validate([
-            'artisan_id'  => ['nullable', 'exists:users,id'],
-            'craft'       => ['required', 'string', 'max:100'],
-            'area'        => ['required', 'string', 'max:100'],
-            'item_type'   => ['required', 'string', 'max:120'],
+            'artisan_id' => ['nullable', 'exists:users,id'],
+            'craft' => ['required', 'string', 'max:100'],
+            'area' => ['required', 'string', 'max:100'],
+            'item_type' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'min:10', 'max:3000'],
-            'photo'       => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
         ]);
 
-        if (!empty($data['artisan_id'])) {
+        if (! empty($data['artisan_id'])) {
             $artisan = User::findOrFail($data['artisan_id']);
             abort_unless($artisan->isArtisanOrWorkshop(), 422);
         }
 
         $imagePath = null;
         if ($request->hasFile('photo')) {
-            $imagePath = $request->file('photo')->store('repair-photos/' . Auth::id(), 'local');
+            $imagePath = $request->file('photo')->store('repair-photos/'.Auth::id(), 'local');
         }
 
         RepairRequest::create([
-            'user_id'     => Auth::id(),
-            'artisan_id'  => $data['artisan_id'] ?? null,
-            'craft'       => $data['craft'],
-            'area'        => $data['area'],
-            'item_type'   => $data['item_type'],
+            'user_id' => Auth::id(),
+            'artisan_id' => $data['artisan_id'] ?? null,
+            'craft' => $data['craft'],
+            'area' => $data['area'],
+            'item_type' => $data['item_type'],
             'description' => $data['description'],
-            'image_path'  => $imagePath,
-            'status'      => 'new',
+            'image_path' => $imagePath,
+            'status' => 'new',
         ]);
 
         return redirect()->route('dashboard', ['tab' => 'requests'])->with('status', 'تم حفظ طلب التصليح بنجاح!');
@@ -80,7 +82,7 @@ class CommunityController extends Controller
 
     public function photo(int $id)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         $repair = RepairRequest::findOrFail($id);
 
@@ -96,7 +98,7 @@ class CommunityController extends Controller
         abort_unless($repair->artisan_id === Auth::id(), 403);
 
         $data = $request->validate([
-            'status'        => ['required', Rule::in(['new', 'in_progress', 'completed'])],
+            'status' => ['required', Rule::in(['new', 'in_progress', 'completed'])],
             'artisan_reply' => ['nullable', 'string', 'max:2000'],
         ]);
 
@@ -106,7 +108,7 @@ class CommunityController extends Controller
         }
 
         $repair->update([
-            'status'        => $data['status'],
+            'status' => $data['status'],
             'artisan_reply' => $data['artisan_reply'] ?? $repair->artisan_reply,
         ]);
 
@@ -138,9 +140,9 @@ class CommunityController extends Controller
 
         MarketEnquiry::create([
             'listing_id' => $listing->id,
-            'user_id'    => Auth::id(),
-            'seller_id'  => $listing->user_id,
-            'message'    => $data['message'],
+            'user_id' => Auth::id(),
+            'seller_id' => $listing->user_id,
+            'message' => $data['message'],
         ]);
 
         return back()->with('status', 'تم إرسال رسالتك لصاحب الإعلان.');
@@ -162,7 +164,7 @@ class CommunityController extends Controller
 
     public function dashboard(Request $request)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         $tab = $request->query('tab', 'requests');
 
@@ -189,15 +191,15 @@ class CommunityController extends Controller
 
     public function profileUpdate(Request $request)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
 
         $data = $request->validate([
-            'name'         => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:100'],
             'account_type' => ['required', Rule::in(['family', 'artisan', 'workshop'])],
-            'area'         => ['required', 'string', 'max:100'],
-            'craft'        => ['nullable', 'string', 'max:100'],
-            'bio'          => ['nullable', 'string', 'max:1500'],
+            'area' => ['required', 'string', 'max:100'],
+            'craft' => ['nullable', 'string', 'max:100'],
+            'bio' => ['nullable', 'string', 'max:1500'],
         ]);
 
         if ($data['account_type'] !== $user->account_type && $user->hasActiveAssignedRepairs()) {
@@ -205,11 +207,11 @@ class CommunityController extends Controller
         }
 
         $user->update([
-            'name'         => $data['name'],
+            'name' => $data['name'],
             'account_type' => $data['account_type'],
-            'area'         => $data['area'],
-            'craft'        => in_array($data['account_type'], ['artisan', 'workshop']) ? ($data['craft'] ?? '') : '',
-            'bio'          => $data['bio'] ?? null,
+            'area' => $data['area'],
+            'craft' => in_array($data['account_type'], ['artisan', 'workshop']) ? ($data['craft'] ?? '') : '',
+            'bio' => $data['bio'] ?? null,
         ]);
 
         return back()->with('status', 'تم حفظ الملف الشخصي.');
@@ -217,7 +219,7 @@ class CommunityController extends Controller
 
     public function adminDashboard()
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         abort_unless($user && $user->is_admin, 403);
 
@@ -234,7 +236,7 @@ class CommunityController extends Controller
 
     public function toggleListingStatus(int $id)
     {
-        /** @var \App\Models\User $user */
+        /** @var User $user */
         $user = Auth::user();
         abort_unless($user && $user->is_admin, 403);
 
