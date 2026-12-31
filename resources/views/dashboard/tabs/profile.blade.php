@@ -7,6 +7,11 @@
         <input name="name" required maxlength="100" value="{{ old('name', $u->name) }}">
         @error('name')<span class="field-error">{{ $message }}</span>@enderror
     </label>
+    <label class="field">
+        <span>رقم الجوال (بيظهر للطرف التاني بالطلب)</span>
+        <input name="phone" dir="ltr" inputmode="tel" value="{{ old('phone', $u->phone) }}" required>
+        @error('phone')<span class="field-error">{{ $message }}</span>@enderror
+    </label>
     <x-select label="نوع الحساب" name="account_type" :options="config('amar.account_types')" :selected="$u->account_type" required data-account-type />
     <x-select label="المنطقة" name="area" :options="config('amar.areas')" :selected="$u->area" required />
     <div data-craft-field>

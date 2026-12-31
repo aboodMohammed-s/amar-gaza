@@ -16,9 +16,10 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'regex:/^05[69]\d{7}$/'],
             'account_type' => ['required', Rule::in(['family', 'artisan', 'workshop'])],
-            'area' => ['required', 'string', 'max:100'],
-            'craft' => ['nullable', 'string', 'max:100'],
+            'area' => ['required', Rule::in(config('amar.areas'))],
+            'craft' => ['nullable', 'required_if:account_type,artisan,workshop', Rule::in(array_keys(config('amar.crafts')))],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
@@ -26,6 +27,7 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            'phone' => $data['phone'],
             'password' => $data['password'],
             'account_type' => $data['account_type'],
             'area' => $data['area'],
@@ -67,11 +69,9 @@ class AuthController extends Controller
     {
         $request->validate(['email' => ['required', 'email']]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        Password::sendResetLink($request->only('email'));
 
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.')
-            : back()->withErrors(['email' => __($status)]);
+        return back()->with('status', 'إذا الإيميل مسجّل عنا، رح يوصلك رابط الاستعادة.');
     }
 
     public function resetPassword(Request $request)

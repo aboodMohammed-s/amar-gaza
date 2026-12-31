@@ -28,6 +28,11 @@
                 @error('email')<span class="field-error">{{ $message }}</span>@enderror
             </label>
             <label class="field">
+                <span>رقم الجوال (بيظهر للطرف التاني بالطلب)</span>
+                <input name="phone" dir="ltr" inputmode="tel" value="{{ old('phone') }}" required>
+                @error('phone')<span class="field-error">{{ $message }}</span>@enderror
+            </label>
+            <label class="field">
                 <span>كلمة المرور</span>
                 <input name="password" type="password" dir="ltr" required minlength="8" autocomplete="new-password">
                 @error('password')<span class="field-error">{{ $message }}</span>@enderror

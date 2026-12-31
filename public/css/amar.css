@@ -25,7 +25,7 @@ body {
 }
 * { border-color: var(--border); }
 
-}
+
 
 :root {
   --cream: oklch(0.963 0.027 87);
@@ -1437,3 +1437,4 @@ p {
 }
 .demo-bar a { text-decoration: underline; margin-inline: 6px; }
 .lucide { flex-shrink: 0; vertical-align: middle; }
+.field input, .field textarea, .field select { font-size: 16px; }

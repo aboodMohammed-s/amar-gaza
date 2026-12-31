@@ -18,6 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/amar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/glass.css') }}">
     @stack('head')
 </head>
 <body>
@@ -35,6 +36,7 @@
 
     @include('partials.footer')
     <script src="{{ asset('js/amar.js') }}" defer></script>
+    <script src="{{ asset('js/glass.js') }}" defer></script>
     @stack('scripts')
 </body>
 </html>

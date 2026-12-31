@@ -31,10 +31,24 @@
                         <x-select label="حالة الطلب" name="status" :options="$statuses" :selected="$r->status" />
                         <label class="field">
                             <span>ردك لصاحب الطلب</span>
-                            <textarea name="artisan_reply" rows="2" maxlength="2000">{{ old('artisan_reply', $r->artisan_reply) }}</textarea>
+                            <textarea name="artisan_reply" rows="2" maxlength="2000">{{ $r->artisan_reply }}</textarea>
                         </label>
                         <button class="btn">حفظ الحالة والرد</button>
                     </form>
+                @endif
+
+                {{-- زر استلام الطلب للحرفي --}}
+                @if (!$r->artisan_id && $r->user_id != auth()->id())
+                    <form method="POST" action="{{ route('requests.claim', $r->id) }}">
+                        @csrf @method('PATCH')
+                        <button class="btn">استلم الطلب</button>
+                    </form>
+                @endif
+
+                {{-- عرض رقم هاتف الطرف الآخر بعد استلام الطلب --}}
+                @if ($r->artisan_id && in_array(auth()->id(), [$r->user_id, $r->artisan_id]))
+                    @php $other = $r->user_id == auth()->id() ? $r->artisan : $r->user; @endphp
+                    <p>{{ $other?->name }}: <a dir="ltr" href="tel:{{ $other?->phone }}">{{ $other?->phone }}</a></p>
                 @endif
             </article>
         @endforeach

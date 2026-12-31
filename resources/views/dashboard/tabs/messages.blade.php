@@ -4,7 +4,9 @@
             <article class="data-row">
                 <div style="width:100%">
                     <h3>{{ $m->listing->title ?? 'إعلان' }} · {{ $m->seller_id == auth()->id() ? 'رسالة واردة' : 'رسالتك' }}</h3>
+                    <p>من: {{ $m->buyer?->name }}</p>
                     <p>{{ $m->message }}</p>
+
                     @if ($m->reply)<p class="form-message">الرد: {{ $m->reply }}</p>@endif
 
                     @if ($m->seller_id == auth()->id())

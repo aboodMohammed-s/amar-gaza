@@ -1,0 +1,26 @@
+/* Liquid Glass لعمّار — يُحمَّل بعد amar.css */
+:root{--glass:oklch(1 0 0/.55);--edge:inset 0 1px 0 oklch(1 0 0/.8),inset 0 0 0 1px oklch(1 0 0/.35);--depth:0 10px 30px oklch(.3 .04 100/.12);--ease:cubic-bezier(.32,.72,0,1)}
+body{background-image:radial-gradient(60rem 40rem at 90% 0,oklch(.9 .07 115/.55),transparent),radial-gradient(50rem 40rem at 0 50%,oklch(.92 .06 70/.5),transparent);background-attachment:fixed}
+
+/* الزجاج على ::before حتى ما ينكسر تموضع القائمة السفلية */
+.site-header{position:sticky;top:0;z-index:30;background:none;border:0}
+.site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--edge),var(--depth)}
+
+.form-panel,.filters,.detail-panel,.listing-card,.artisan-card,.data-row,.about-copy{background:var(--glass);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-color:transparent;border-radius:20px;box-shadow:var(--edge),var(--depth)}
+.btn{border-radius:999px;transition:transform .16s ease-out,background .2s}
+.btn:hover{transform:none}
+@media (hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px)}}
+.btn:active{transform:scale(.97)}
+
+/* بيانات صعبة: أسماء وروابط طويلة بدون مسافات */
+h1,h2,h3,p,.tag,.data-row,.listing-card,.artisan-card{overflow-wrap:anywhere}
+.artisan-card>div,.data-row>div,.detail-grid>*,.listing-grid>*,.artisan-grid>*{min-width:0}
+
+@media (max-width:760px){
+  .main-nav,.main-nav.is-open{display:flex;flex-direction:column;align-items:stretch;gap:0;position:fixed;top:auto;bottom:0;left:0;right:0;max-height:80dvh;padding:30px 18px calc(18px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:oklch(.98 .012 85/.88);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:var(--edge),var(--depth);touch-action:none}
+  .main-nav{transform:translateY(110%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
+  .main-nav.is-open{transform:translateY(0);visibility:visible;transition:transform .5s var(--ease)}
+  .main-nav::before{content:"";position:absolute;top:10px;left:calc(50% - 20px);width:40px;height:5px;border-radius:9px;background:oklch(.4 .02 100/.3)}
+  .main-nav a{min-height:44px}
+}
+@media (prefers-reduced-transparency:reduce){.site-header::before,.main-nav,.form-panel,.filters,.detail-panel,.listing-card,.artisan-card,.data-row,.about-copy{background:var(--paper,#fff);backdrop-filter:none;-webkit-backdrop-filter:none}}

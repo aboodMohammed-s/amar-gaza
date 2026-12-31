@@ -42,7 +42,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
     'area',
     'craft',
     'bio',
-    'is_admin',
+    'phone',
 ])]
 #[Hidden([
     'password',

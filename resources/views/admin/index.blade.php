@@ -31,5 +31,6 @@
             <div class="empty-state">لا توجد إعلانات بعد.</div>
         @endforelse
     </div>
+    {{ $listings->links() }}
 </section>
 @endsection

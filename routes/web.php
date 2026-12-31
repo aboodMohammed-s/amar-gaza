@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/request', [C::class, 'requestForm'])->name('request.create');
     Route::post('/request', [C::class, 'requestStore'])->middleware('throttle:10,1')->name('request.store');
     Route::get('/requests/{id}/image', [C::class, 'photo'])->whereNumber('id')->name('requests.image');
+    Route::patch('/requests/{id}/claim', [C::class, 'claim'])->whereNumber('id')->name('requests.claim');
     Route::delete('/requests/{id}', [C::class, 'requestDestroy'])->whereNumber('id')->name('requests.destroy');
     Route::patch('/requests/{id}', [C::class, 'requestUpdate'])->whereNumber('id')->name('requests.update');
 

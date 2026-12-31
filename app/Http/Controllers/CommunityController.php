@@ -6,6 +6,7 @@ use App\Models\Listing;
 use App\Models\MarketEnquiry;
 use App\Models\RepairRequest;
 use App\Models\User;
+use App\Support\Photo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -48,22 +49,21 @@ class CommunityController extends Controller
     public function requestStore(Request $request)
     {
         $data = $request->validate([
-            'artisan_id' => ['nullable', 'exists:users,id'],
-            'craft' => ['required', 'string', 'max:100'],
-            'area' => ['required', 'string', 'max:100'],
+            'artisan_id' => [
+                'nullable',
+                Rule::notIn([Auth::id()]),
+                Rule::exists('users', 'id')->whereIn('account_type', ['artisan', 'workshop']),
+            ],
+            'craft' => ['required', Rule::in(array_keys(config('amar.crafts')))],
+            'area' => ['required', Rule::in(config('amar.areas'))],
             'item_type' => ['required', 'string', 'max:120'],
             'description' => ['required', 'string', 'min:10', 'max:3000'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            'photo' => ['nullable', 'image', 'mimes:jpeg,png,webp', 'max:5120', 'dimensions:max_width=5000,max_height=5000'],
         ]);
-
-        if (! empty($data['artisan_id'])) {
-            $artisan = User::findOrFail($data['artisan_id']);
-            abort_unless($artisan->isArtisanOrWorkshop(), 422);
-        }
 
         $imagePath = null;
         if ($request->hasFile('photo')) {
-            $imagePath = $request->file('photo')->store('repair-photos/'.Auth::id(), 'local');
+            $imagePath = Photo::store($request->file('photo'), 'repair-photos/'.Auth::id(), 'local');
         }
 
         RepairRequest::create([
@@ -78,6 +78,25 @@ class CommunityController extends Controller
         ]);
 
         return redirect()->route('dashboard', ['tab' => 'requests'])->with('status', 'تم حفظ طلب التصليح بنجاح!');
+    }
+
+    public function claim(int $id)
+    {
+        /** @var User $user */
+        $user = Auth::user();
+        abort_unless($user->isArtisanOrWorkshop(), 403);
+
+        $taken = RepairRequest::whereKey($id)
+            ->whereNull('artisan_id')
+            ->where('status', 'new')
+            ->where('craft', $user->craft)
+            ->where('area', $user->area)
+            ->where('user_id', '!=', $user->id)
+            ->update(['artisan_id' => $user->id]);
+
+        abort_unless($taken, 409);
+
+        return back()->with('status', 'صار الطلب إلك.');
     }
 
     public function photo(int $id)
@@ -168,17 +187,21 @@ class CommunityController extends Controller
         $user = Auth::user();
         $tab = $request->query('tab', 'requests');
 
-        // جلب طلبات المستخدم + الطلبات المسندة إليه كحرفي
-        $requests = RepairRequest::where('user_id', $user->id)
-            ->orWhere('artisan_id', $user->id)
+        $requests = RepairRequest::with(['user', 'artisan'])
+            ->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)->orWhere('artisan_id', $user->id);
+                if ($user->isArtisanOrWorkshop()) {
+                    $q->orWhere(fn ($o) => $o->whereNull('artisan_id')->where('status', 'new')
+                        ->where('craft', $user->craft)->where('area', $user->area));
+                }
+            })
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
         $listings = $user->listings()->latest()->get();
 
-        // جلب الرسائل الصادرة والواردة
-        $enquiries = MarketEnquiry::with('listing')
+        $enquiries = MarketEnquiry::with(['listing', 'buyer'])
             ->where('user_id', $user->id)
             ->orWhere('seller_id', $user->id)
             ->latest()
@@ -196,9 +219,10 @@ class CommunityController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'regex:/^05[69]\d{7}$/'],
             'account_type' => ['required', Rule::in(['family', 'artisan', 'workshop'])],
-            'area' => ['required', 'string', 'max:100'],
-            'craft' => ['nullable', 'string', 'max:100'],
+            'area' => ['required', Rule::in(config('amar.areas'))],
+            'craft' => ['nullable', 'required_if:account_type,artisan,workshop', Rule::in(array_keys(config('amar.crafts')))],
             'bio' => ['nullable', 'string', 'max:1500'],
         ]);
 
@@ -208,6 +232,7 @@ class CommunityController extends Controller
 
         $user->update([
             'name' => $data['name'],
+            'phone' => $data['phone'],
             'account_type' => $data['account_type'],
             'area' => $data['area'],
             'craft' => in_array($data['account_type'], ['artisan', 'workshop']) ? ($data['craft'] ?? '') : '',
@@ -229,7 +254,7 @@ class CommunityController extends Controller
             'listings' => Listing::count(),
         ];
 
-        $listings = Listing::latest()->get();
+        $listings = Listing::latest()->paginate(20);
 
         return view('admin.index', compact('stats', 'listings'));
     }
@@ -248,3 +273,4 @@ class CommunityController extends Controller
         return back()->with('status', 'تم تحديث حالة الإعلان.');
     }
 }
+
